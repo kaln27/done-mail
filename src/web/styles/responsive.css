@@ -1,10 +1,15 @@
-@media (max-width: 1240px) {
-  .mc-workspace {
-    --mc-drawer-width: clamp(520px, 48vw, 600px);
-    --mc-mail-list-columns: var(--dm-mail-list-columns-md);
-    --mc-mail-open-columns: var(--dm-mail-open-columns-md);
-  }
+/*
+ * 后台独有的响应式规则（侧边栏、页头、设置表单、弹窗）。
+ * 后台与共享页共用的部分在 responsive-core.css，两边都会引入。
+ */
 
+/* 汉堡按钮和遮罩只服务于手机断点，其余尺寸不参与布局 */
+.mc-nav-toggle,
+.mc-nav-overlay {
+  display: none;
+}
+
+@media (max-width: 1240px) {
   .mc-header {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--dm-gap-2xl);
@@ -22,14 +27,6 @@
 }
 
 @media (max-width: 980px) {
-  html,
-  body,
-  #app {
-    height: auto;
-    min-height: 100%;
-    overflow: auto;
-  }
-
   .mc-page {
     height: auto;
     min-height: 100dvh;
@@ -118,25 +115,6 @@
     justify-content: flex-start;
   }
 
-  .mc-workspace {
-    --mc-drawer-width: 100%;
-    --mc-mail-list-columns: var(--dm-mail-list-columns-mobile);
-    display: block;
-    min-height: 0;
-    overflow: visible;
-  }
-
-  .mc-list-pane {
-    min-height: var(--dm-mail-list-pane-min-height-mobile);
-    padding: var(--dm-mail-list-pane-padding-mobile);
-    border-right: 0;
-  }
-
-  .mc-workspace--drawer-open .mc-list-pane {
-    padding-right: var(--dm-mobile-page-x);
-  }
-
-  .mc-toolbar,
   .mc-table-searchbar {
     align-items: stretch;
     flex-wrap: wrap;
@@ -152,97 +130,6 @@
 
   .mc-subdomain-panel {
     border-top: 1px solid var(--dm-color-border-soft);
-  }
-
-  .mc-search--table {
-    flex: 1 1 calc(var(--dm-control-height) * 4.5);
-    min-width: 0;
-  }
-
-  .mc-mail-list-tools {
-    gap: var(--dm-user-actions-gap);
-    padding-right: var(--dm-user-actions-gap);
-  }
-
-  .mc-detail-drawer {
-    position: fixed;
-    z-index: var(--dm-z-drawer-mobile);
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: var(--mc-drawer-width);
-    border-left: 0;
-    border-radius: 0;
-  }
-
-  .mc-public-share-shell {
-    height: 100dvh;
-    padding: 0 var(--dm-mobile-page-x) var(--dm-mobile-page-x);
-    overflow: hidden;
-  }
-
-  .mc-public-share-card {
-    height: calc(100dvh - var(--dm-sidebar-brand-height) - var(--dm-mobile-page-x));
-    min-height: 0;
-  }
-
-  .mc-public-share-head {
-    min-height: auto;
-    padding: 0 var(--dm-gap-xl);
-  }
-
-  .mc-public-share-title h1 {
-    font-size: 20px;
-    white-space: normal;
-  }
-
-  .mc-public-share-workspace .mc-list-pane,
-  .mc-public-share-workspace.mc-workspace--drawer-open .mc-list-pane {
-    padding: var(--dm-gap-xl);
-  }
-
-  .mc-public-share-workspace {
-    --mc-share-account-columns: minmax(86px, 120px) minmax(0, 1fr) 68px;
-    --mc-mail-open-columns: minmax(76px, 102px) minmax(0, 1fr);
-  }
-
-  .mc-public-share-tools {
-    flex-wrap: wrap;
-  }
-
-  .mc-public-mail-head {
-    padding: var(--dm-gap-xl);
-  }
-
-  .mc-public-mail-meta h1 {
-    font-size: 20px;
-  }
-
-  .mc-public-mail-body {
-    margin: var(--dm-gap-xl);
-  }
-
-  .mc-public-mail-attachments {
-    padding: 0 var(--dm-gap-xl) var(--dm-gap-xl);
-  }
-
-  .mc-drawer-rail {
-    left: 0;
-    width: var(--dm-drawer-rail-width-mobile);
-    border: 0;
-    border-right: 1px solid var(--dm-color-border-soft);
-    border-radius: 0;
-    box-shadow: none;
-  }
-
-  .mc-detail-title {
-    padding-right: var(--dm-mobile-page-x);
-    padding-left: calc(var(--dm-drawer-rail-width-mobile) + var(--dm-gap-2xl));
-  }
-
-  .mc-detail-drawer-body {
-    padding-right: var(--dm-mobile-page-x);
-    padding-left: calc(var(--dm-drawer-rail-width-mobile) + var(--dm-gap-2xl));
   }
 
   .mc-footer {
@@ -316,5 +203,195 @@
 
   .login-panel {
     padding: var(--dm-auth-panel-padding-mobile);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * 手机断点：侧边栏收成抽屉，页头压成一行，表格允许横向滚动。
+ * ------------------------------------------------------------------------ */
+@media (max-width: 640px) {
+  /* 侧边栏离屏，靠 .is-open 滑入 */
+  .mc-sidebar {
+    position: fixed;
+    z-index: var(--dm-z-nav-drawer);
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--dm-mobile-nav-drawer-width);
+    max-width: 82vw;
+    height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+    overflow-y: auto;
+    border-right: 1px solid var(--dm-color-border);
+    box-shadow: var(--dm-shadow-menu);
+    transform: translateX(-100%);
+    transition: transform var(--dm-transition-base);
+  }
+
+  .mc-sidebar.is-open {
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mc-sidebar {
+      transition: none;
+    }
+  }
+
+  .mc-nav-overlay {
+    display: block;
+    position: fixed;
+    z-index: var(--dm-z-nav-overlay);
+    inset: 0;
+    background: var(--dm-overlay-bg);
+    border: 0;
+  }
+
+  /* 抽屉里恢复竖排导航 */
+  .mc-nav {
+    display: block;
+    overflow-x: visible;
+    padding: var(--dm-gap-md) var(--dm-gap-md) var(--dm-gap-2xl);
+  }
+
+  .mc-nav-group {
+    display: block;
+  }
+
+  .mc-nav-group + .mc-nav-group {
+    margin-top: var(--dm-gap-md);
+    margin-left: 0;
+    padding-top: var(--dm-gap-md);
+    padding-left: 0;
+    border-top: 1px solid var(--dm-color-border-muted);
+    border-left: 0;
+  }
+
+  .mc-nav-item {
+    display: flex;
+    width: 100%;
+    height: var(--dm-mobile-touch-size);
+    padding: 0 var(--dm-gap-lg);
+  }
+
+  .mc-brand {
+    height: var(--dm-header-height);
+    padding: 0 var(--dm-gap-lg);
+  }
+
+  .mc-sidebar-footer {
+    display: flex;
+    align-items: center;
+  }
+
+  /* 页头压成一行：☰ + 标题 + 操作 */
+  .mc-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--dm-z-header);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--dm-gap-md);
+    height: var(--dm-header-height);
+    padding: 0 var(--dm-gap-md);
+    background: var(--dm-color-bg);
+  }
+
+  .mc-nav-toggle {
+    display: grid;
+    place-items: center;
+    width: var(--dm-mobile-touch-size);
+    height: var(--dm-mobile-touch-size);
+    margin-left: calc(var(--dm-gap-sm) * -1);
+    padding: 0;
+    color: var(--dm-color-text);
+    background: transparent;
+    border: 0;
+    border-radius: var(--dm-radius-pill);
+  }
+
+  .mc-nav-toggle:hover {
+    background: var(--dm-icon-button-bg-hover);
+  }
+
+  .mc-top-title {
+    font-size: var(--dm-font-size-lg);
+  }
+
+  .mc-user-actions {
+    justify-content: flex-end;
+  }
+
+  .mc-main {
+    min-height: 100dvh;
+  }
+
+  .page {
+    padding: var(--dm-gap-lg) var(--dm-gap-md);
+  }
+
+  .mc-footer {
+    padding: var(--dm-gap-lg) var(--dm-gap-md) calc(var(--dm-gap-lg) + env(safe-area-inset-bottom));
+  }
+
+  /* 弹窗宽度是行内 style，只能用 !important 覆盖 */
+  .el-dialog {
+    width: calc(100vw - var(--dm-gap-xl) * 2) !important;
+    max-width: none !important;
+    margin-right: auto !important;
+    margin-left: auto !important;
+  }
+
+  .el-dialog__body {
+    max-height: calc(100dvh - var(--dm-mobile-dialog-chrome));
+    overflow-y: auto;
+  }
+
+  .mc-dialog-actions {
+    flex-wrap: wrap;
+  }
+
+  .mc-dialog-actions > button {
+    flex: 1 1 auto;
+    min-height: var(--dm-mobile-touch-size);
+  }
+
+  /* 管理表格列宽是写死的，让它在自己的容器里横向滚动，不要撑破页面 */
+  .mc-management-table,
+  .mc-management-table .el-table__body-wrapper,
+  .mc-management-table .el-scrollbar__wrap {
+    max-width: 100%;
+  }
+
+  .mc-management-page,
+  .mc-panel-head--tools {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  /* 兜底：万一 el-table 内部横向滚动失效，面板自己滚，别把列裁掉 */
+  .mc-management-panel {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .mc-panel-head--tools {
+    min-height: 0;
+  }
+
+  .mc-panel-head--tools .mc-panel-head-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mc-panel-head--tools .mc-panel-head-tools > * {
+    min-width: 0;
+  }
+
+  .login-shell {
+    padding: calc(var(--dm-sidebar-brand-height) + 24px) var(--dm-gap-md) var(--dm-gap-md);
+  }
+
+  .login-panel {
+    width: 100%;
+    max-width: var(--dm-auth-panel-width);
   }
 }

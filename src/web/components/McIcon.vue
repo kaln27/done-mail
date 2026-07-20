@@ -341,6 +341,23 @@ withDefaults(
   </svg>
 
   <svg
+    v-else-if="name === 'menu'"
+    :width="size"
+    :height="size"
+    viewBox="0 0 24 24"
+    :fill="fill"
+    :stroke="color"
+    :stroke-width="strokeWidth"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M4 7h16" />
+    <path d="M4 12h16" />
+    <path d="M4 17h16" />
+  </svg>
+
+  <svg
     v-else-if="name === 'more'"
     :width="size"
     :height="size"

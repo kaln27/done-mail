@@ -8,4 +8,5 @@
 @import './styles/policies.css';
 @import './styles/domains.css';
 @import './styles/auth-empty.css';
+@import './styles/responsive-core.css';
 @import './styles/responsive.css';

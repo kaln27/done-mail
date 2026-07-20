@@ -16,6 +16,7 @@ const isAuthPage = computed(() => route.path === '/login' || route.path === '/se
 const title = computed(() => String(route.meta.title || 'DoneMail'));
 const menuOpen = ref(false);
 const menuRef = ref<HTMLElement | null>(null);
+const navOpen = ref(false);
 const securityDialogOpen = ref(false);
 const savingAdminKey = ref(false);
 const adminKeyForm = ref({
@@ -113,6 +114,14 @@ function closeAppMenus() {
   menuOpen.value = false;
 }
 
+function closeNav() {
+  navOpen.value = false;
+}
+
+function handleDocumentKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') closeNav();
+}
+
 function handleDocumentPointerDown(event: PointerEvent) {
   if (!menuOpen.value) return;
   if (event.target instanceof Node && menuRef.value?.contains(event.target)) return;
@@ -129,14 +138,17 @@ function scheduleAppViewPreload() {
 
 onMounted(() => {
   document.addEventListener('pointerdown', handleDocumentPointerDown);
+  document.addEventListener('keydown', handleDocumentKeydown);
   scheduleAppViewPreload();
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', handleDocumentPointerDown);
+  document.removeEventListener('keydown', handleDocumentKeydown);
 });
 
 watch([routerBootstrapped, isAuthPage], scheduleAppViewPreload);
+watch(() => route.path, closeNav);
 
 provide(closeAppMenusKey, closeAppMenus);
 </script>
@@ -146,7 +158,9 @@ provide(closeAppMenusKey, closeAppMenus);
   <router-view v-else-if="isAuthPage" />
   <div v-else class="mc-page">
     <div class="mc-frame">
-      <aside class="mc-sidebar">
+      <button v-if="navOpen" type="button" class="mc-nav-overlay" aria-label="关闭导航菜单" @click="closeNav"></button>
+
+      <aside class="mc-sidebar" :class="{ 'is-open': navOpen }">
         <div class="mc-brand">
           <img src="/static/logo-mark.svg" alt="DoneMail" />
           <span>DoneMail</span>
@@ -177,6 +191,15 @@ provide(closeAppMenusKey, closeAppMenus);
 
       <main class="mc-main">
         <header class="mc-header">
+          <button
+            type="button"
+            class="mc-nav-toggle"
+            :aria-expanded="navOpen"
+            aria-label="打开导航菜单"
+            @click="navOpen = !navOpen"
+          >
+            <McIcon name="menu" :size="21" :stroke-width="2" />
+          </button>
           <div class="mc-top-title">{{ title }}</div>
           <div class="mc-user-actions">
             <button

@@ -86,6 +86,8 @@
   --dm-z-header: 100;
   --dm-z-user-menu: 120;
   --dm-z-drawer-mobile: 80;
+  --dm-z-nav-overlay: 200;
+  --dm-z-nav-drawer: 201;
   --dm-z-select-open: 60;
   --dm-z-drawer-rail: 4;
   --dm-z-detail-popover: 6;
@@ -224,6 +226,12 @@
   --dm-page-y: 24px;
   --dm-mobile-page-x: 18px;
   --dm-mobile-page-y: 18px;
+  /* 手机断点（<= 640px）专用 */
+  --dm-mobile-touch-size: 44px;
+  --dm-mobile-input-font-size: 16px;
+  --dm-mobile-nav-drawer-width: 264px;
+  --dm-mobile-mail-row-min-height: 76px;
+  --dm-mobile-dialog-chrome: 180px;
   --dm-panel-title-height: var(--dm-button-height);
   --dm-panel-title-size: 16px;
   --dm-panel-title-weight: 740;
