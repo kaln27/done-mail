@@ -20,6 +20,7 @@ interface TokenVerifyResult {
 }
 
 export interface EmailRoutingDnsRecord {
+  id?: string;
   type?: string;
   name?: string;
   content?: string;
@@ -29,7 +30,16 @@ export interface EmailRoutingDnsRecord {
 
 export interface EmailRoutingDnsStatus {
   records: EmailRoutingDnsRecord[];
-  errors: Array<{ code?: number; message?: string }>;
+  errors: Array<{ code?: number | string; message?: string; missing?: EmailRoutingDnsRecord }>;
+}
+
+export interface EmailRoutingCatchAll {
+  id?: string;
+  enabled?: boolean;
+  actions?: Array<{ type?: string; value?: string[] }>;
+  matchers?: Array<{ type?: string; field?: string; value?: string }>;
+  name?: string;
+  source?: 'api' | 'wrangler';
 }
 
 export interface EmailRoutingSettings {
@@ -366,23 +376,73 @@ export class CloudflareService {
 
     const data = await this.request<unknown>(`/zones/${zoneId}/email/routing/dns${query.size ? `?${query.toString()}` : ''}`);
     const result = data.result as
-      | { record?: EmailRoutingDnsRecord[]; records?: EmailRoutingDnsRecord[]; errors?: Array<{ code?: number; message?: string }> }
+      | {
+          record?: EmailRoutingDnsRecord[];
+          records?: EmailRoutingDnsRecord[];
+          errors?: Array<{ code?: number | string; message?: string; missing?: EmailRoutingDnsRecord }>;
+        }
       | EmailRoutingDnsRecord[];
 
     if (Array.isArray(result)) return { records: result, errors: [] };
+    const errors = Array.isArray(result.errors) ? result.errors : [];
+    const records = Array.isArray(result.record) ? result.record : Array.isArray(result.records) ? result.records : [];
+    const missing = errors.map((error) => error.missing).filter(Boolean) as EmailRoutingDnsRecord[];
     return {
-      records: Array.isArray(result.record) ? result.record : Array.isArray(result.records) ? result.records : [],
-      errors: Array.isArray(result.errors) ? result.errors : []
+      records: [...records, ...missing],
+      errors
     };
   }
 
+  async unlockEmailRoutingDns(zoneId: string, domainName: string) {
+    const data = await this.request<EmailRoutingSettings>(`/zones/${zoneId}/email/routing/dns`, {
+      method: 'PATCH',
+      body: JSON.stringify({ name: domainName })
+    });
+    return data.result;
+  }
+
+  async disableEmailRouting(zoneId: string) {
+    const data = await this.request<EmailRoutingDnsRecord[]>(`/zones/${zoneId}/email/routing/dns`, {
+      method: 'DELETE'
+    });
+    return data.result || [];
+  }
+
+  async listDnsRecordsByName(zoneId: string, domainName: string) {
+    const query = new URLSearchParams({
+      'name.exact': domainName,
+      match: 'all',
+      per_page: '100'
+    });
+    const data = await this.request<EmailRoutingDnsRecord[]>(`/zones/${zoneId}/dns_records?${query.toString()}`);
+    return data.result || [];
+  }
+
+  async deleteDnsRecord(zoneId: string, recordId: string) {
+    if (!recordId) throw new Error('Cloudflare DNS 记录 ID 为空');
+    const data = await this.request<{ id?: string }>(`/zones/${zoneId}/dns_records/${encodeURIComponent(recordId)}`, {
+      method: 'DELETE'
+    });
+    return data.result;
+  }
+
   async getCatchAll(zoneId: string) {
-    const data = await this.request<{
-      enabled?: boolean;
-      actions?: Array<{ type?: string; value?: string[] }>;
-      matchers?: Array<{ type?: string; field?: string; value?: string }>;
-      name?: string;
-    }>(`/zones/${zoneId}/email/routing/rules/catch_all`);
+    const data = await this.request<EmailRoutingCatchAll>(`/zones/${zoneId}/email/routing/rules/catch_all`);
+    return data.result;
+  }
+
+  async disableCatchAll(zoneId: string, catchAll: EmailRoutingCatchAll) {
+    const actions = catchAll.actions?.length ? catchAll.actions : [{ type: 'drop' }];
+    const matchers = catchAll.matchers?.length ? catchAll.matchers : [{ type: 'all' }];
+    const data = await this.request<EmailRoutingCatchAll>(`/zones/${zoneId}/email/routing/rules/catch_all`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        name: catchAll.name || 'done-mail catch-all to worker',
+        enabled: false,
+        actions,
+        matchers
+      })
+    });
     return data.result;
   }
 

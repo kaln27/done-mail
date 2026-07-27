@@ -17,6 +17,7 @@ interface ComposeDraft {
   fromName?: string;
   to?: string;
   toName?: string;
+  cc?: string[] | string;
   subject?: string;
   html?: string;
   text?: string;
@@ -52,6 +53,7 @@ const form = reactive({
   fromName: '',
   to: '',
   toName: '',
+  cc: '',
   subject: '',
   html: '',
   inReplyTo: '',
@@ -70,6 +72,7 @@ function resetFromDraft() {
   form.fromName = draft.fromName || '';
   form.to = draft.to || '';
   form.toName = draft.toName || '';
+  form.cc = Array.isArray(draft.cc) ? draft.cc.join(', ') : draft.cc || '';
   form.subject = draft.subject || '';
   form.html = draft.html || '';
   form.inReplyTo = draft.inReplyTo || '';
@@ -80,6 +83,10 @@ function resetFromDraft() {
 
 function editorText() {
   return editorRef.value?.getText().replace(/\s+/g, ' ').trim() || '';
+}
+
+function ccAddresses() {
+  return [...new Set(form.cc.split(/[,，;；\n]+/).map((item) => item.trim().toLowerCase()).filter(Boolean))];
 }
 
 function handleEditorReady() {
@@ -165,6 +172,7 @@ async function send() {
       fromName: form.fromName,
       to: form.to,
       toName: form.toName,
+      cc: ccAddresses(),
       subject: form.subject,
       text,
       html,
@@ -220,6 +228,10 @@ watch(
           <span class="mc-compose-address-label">收件人</span>
           <el-input v-model.trim="form.to" class="mc-compose-address-main" placeholder="to@example.com" />
           <el-input v-model.trim="form.toName" class="mc-compose-address-name" placeholder="收件名（可选）" />
+        </div>
+        <div class="mc-compose-address-row wide">
+          <span class="mc-compose-address-label">抄送</span>
+          <el-input v-model="form.cc" placeholder="多个地址用逗号分隔（可选）" />
         </div>
         <div class="mc-compose-address-row subject">
           <span class="mc-compose-address-label">主题</span>

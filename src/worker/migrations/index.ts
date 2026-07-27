@@ -2,6 +2,7 @@ import { migration as v1 } from './0001_init';
 import { migration as v2 } from './0002_public_body_fast_path';
 import { migration as v3 } from './0003_safe_body_fast_path';
 import { migration as v4 } from './0004_share_module';
+import { migration as v5 } from './0005_sent_mail_cc';
 import type { Migration, MigrationDefinition } from './types';
 
 type MigrationEntry = readonly [version: number, migration: MigrationDefinition];
@@ -38,5 +39,5 @@ function defineMigrations(entries: MigrationEntry[]): Migration[] {
   });
 }
 
-export const migrations = defineMigrations([[1, v1], [2, v2], [3, v3], [4, v4]]);
+export const migrations = defineMigrations([[1, v1], [2, v2], [3, v3], [4, v4], [5, v5]]);
 export type { Migration } from './types';

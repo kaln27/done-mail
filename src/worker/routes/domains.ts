@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { listCloudflareZones, listDomains, listSubdomains, removeLocalDomain } from '../domain-query';
+import { removeDomainWithCloudflare } from '../domain-remove';
 import { refreshDomain } from '../domain-refresh';
 import { addDomains, addSubdomains, runDomainSetup } from '../domain-setup';
 import { pruneSystemLogs } from '../http/logs';
@@ -77,6 +78,14 @@ domainRoutes.post('/:id/remove-local', async (c) => {
     return apiOk(c, await removeLocalDomain(c.env, c.req.param('id')));
   } catch (error) {
     return jsonFail(c, error instanceof Error ? error.message : '本地移除失败', 400);
+  }
+});
+
+domainRoutes.delete('/:id', async (c) => {
+  try {
+    return apiOk(c, await removeDomainWithCloudflare(c.env, c.req.param('id')));
+  } catch (error) {
+    return jsonFail(c, error instanceof Error ? error.message : '域名移除失败', 400, 'domain_remove_failed');
   }
 });
 

@@ -6,6 +6,7 @@ import type { InsertPendingSentMailInput, PreparedAttachment } from './resend-ty
 import { safeJsonParse } from './utils';
 
 function mapSentRow(row: Record<string, unknown>) {
+  const cc = safeJsonParse<unknown>(String(row.ccJson || '[]'), []);
   return {
     id: String(row.id || ''),
     resendId: String(row.resendId || ''),
@@ -13,6 +14,7 @@ function mapSentRow(row: Record<string, unknown>) {
     fromName: String(row.fromName || ''),
     toAddr: String(row.toAddr || ''),
     toName: String(row.toName || ''),
+    cc: Array.isArray(cc) ? cc.map((item) => String(item || '')).filter(Boolean) : [],
     subject: String(row.subject || ''),
     bodyPreview: String(row.bodyPreview || ''),
     hasAttachments: Number(row.hasAttachments || 0) === 1,
@@ -29,7 +31,7 @@ export async function insertPendingSentMail(env: Env, input: InsertPendingSentMa
   const searchValue = buildMailSearchText({
     fromAddr: input.from,
     fromName: input.fromName,
-    toAddr: input.to,
+    toAddr: [input.to, ...input.cc].join(' '),
     toName: input.toName,
     subject: input.subject,
     text: input.text,
@@ -40,15 +42,16 @@ export async function insertPendingSentMail(env: Env, input: InsertPendingSentMa
     env.DB.prepare(`INSERT INTO sent_mails_fts (sent_mail_id, search_text) VALUES (?, ?)`).bind(input.id, searchValue),
     env.DB.prepare(
       `INSERT INTO sent_mails (
-         id, resend_id, from_addr, from_name, to_addr, to_name, subject, body_preview,
+         id, resend_id, from_addr, from_name, to_addr, to_name, cc_json, subject, body_preview,
          has_attachments, attachment_count, status, error, sent_at
-       ) VALUES (?, '', ?, ?, ?, ?, ?, ?, ?, ?, 'sending', '', ?)`
+       ) VALUES (?, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, 'sending', '', ?)`
     ).bind(
       input.id,
       input.from,
       input.fromName,
       input.to,
       input.toName,
+      JSON.stringify(input.cc),
       input.subject,
       preview,
       input.attachments.length > 0 ? 1 : 0,
@@ -123,7 +126,7 @@ export async function listSentMails(env: Env, query: { perPage: number; cursor?:
          SELECT sent_mail_id FROM sent_mails_fts WHERE sent_mails_fts MATCH ?
        )
        SELECT sent_mails.id, sent_mails.resend_id AS resendId, sent_mails.from_addr AS fromAddr, sent_mails.from_name AS fromName,
-              sent_mails.to_addr AS toAddr, sent_mails.to_name AS toName, sent_mails.subject, sent_mails.body_preview AS bodyPreview,
+              sent_mails.to_addr AS toAddr, sent_mails.to_name AS toName, sent_mails.cc_json AS ccJson, sent_mails.subject, sent_mails.body_preview AS bodyPreview,
               sent_mails.has_attachments AS hasAttachments, sent_mails.attachment_count AS attachmentCount,
               sent_mails.status, sent_mails.error, sent_mails.sent_at AS sentAt, sent_mails.created_at AS createdAt
        FROM matched
@@ -132,7 +135,7 @@ export async function listSentMails(env: Env, query: { perPage: number; cursor?:
        ORDER BY sent_mails.sent_at DESC, sent_mails.id DESC
        LIMIT ?`
     : `SELECT sent_mails.id, sent_mails.resend_id AS resendId, sent_mails.from_addr AS fromAddr, sent_mails.from_name AS fromName,
-              sent_mails.to_addr AS toAddr, sent_mails.to_name AS toName, sent_mails.subject, sent_mails.body_preview AS bodyPreview,
+              sent_mails.to_addr AS toAddr, sent_mails.to_name AS toName, sent_mails.cc_json AS ccJson, sent_mails.subject, sent_mails.body_preview AS bodyPreview,
               sent_mails.has_attachments AS hasAttachments, sent_mails.attachment_count AS attachmentCount,
               sent_mails.status, sent_mails.error, sent_mails.sent_at AS sentAt, sent_mails.created_at AS createdAt
        FROM sent_mails
@@ -161,7 +164,7 @@ export function sentMailPageSize(value: string | undefined) {
 export async function getSentMailDetail(env: Env, id: string) {
   const row = await env.DB.prepare(
     `SELECT id, resend_id AS resendId, from_addr AS fromAddr, from_name AS fromName,
-            to_addr AS toAddr, to_name AS toName, subject, body_preview AS bodyPreview,
+            to_addr AS toAddr, to_name AS toName, cc_json AS ccJson, subject, body_preview AS bodyPreview,
             has_attachments AS hasAttachments, attachment_count AS attachmentCount,
             status, error, sent_at AS sentAt, created_at AS createdAt
      FROM sent_mails

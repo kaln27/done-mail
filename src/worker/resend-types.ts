@@ -9,6 +9,7 @@ export interface SendMailInput {
   fromName?: string;
   to: string;
   toName?: string;
+  cc?: string | string[];
   subject: string;
   text?: string;
   html?: string;
@@ -44,6 +45,7 @@ export interface InsertPendingSentMailInput {
   fromName: string;
   to: string;
   toName: string;
+  cc: string[];
   subject: string;
   text: string;
   html: string;

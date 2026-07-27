@@ -29,6 +29,7 @@ const actionLabels: Record<string, string> = {
   catch_all: '全收转发',
   setup: '配置域名',
   refresh: '验证可用',
+  remove: '移除域名',
   policy: '邮件策略'
 };
 

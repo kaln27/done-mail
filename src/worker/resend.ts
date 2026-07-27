@@ -40,6 +40,11 @@ function normalizeEmail(value: unknown) {
   return String(value || '').trim().toLowerCase();
 }
 
+function normalizeCc(value: SendMailInput['cc']) {
+  const values = Array.isArray(value) ? value : typeof value === 'string' ? value.split(/[,，;；\n]+/) : [];
+  return [...new Set(values.map(normalizeEmail).filter(Boolean))];
+}
+
 function sanitizeDisplayName(value: unknown) {
   return String(value || '').replace(/[\r\n<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
 }
@@ -74,6 +79,7 @@ export async function sendMailWithResend(env: Env, input: SendMailInput) {
   const to = normalizeEmail(input.to);
   const fromName = sanitizeDisplayName(input.fromName);
   const toName = sanitizeDisplayName(input.toName);
+  const cc = normalizeCc(input.cc).filter((email) => email !== to);
   const subject = String(input.subject || '').trim();
   const text = String(input.text || '').trim();
   const html = String(input.html || '').trim();
@@ -82,6 +88,9 @@ export async function sendMailWithResend(env: Env, input: SendMailInput) {
 
   if (!isEmail(from)) throw new Error('发件邮箱格式不正确');
   if (!isEmail(to)) throw new Error('收件邮箱格式不正确');
+  const invalidCc = cc.find((email) => !isEmail(email));
+  if (invalidCc) throw new Error(`抄送邮箱格式不正确：${invalidCc}`);
+  if (cc.length + 1 > 50) throw new Error('收件人和抄送人合计最多 50 个');
   if (!subject) throw new Error('邮件主题不能为空');
   if (!text && !html) throw new Error('邮件正文不能为空');
 
@@ -108,6 +117,7 @@ export async function sendMailWithResend(env: Env, input: SendMailInput) {
   const resendPayload = {
     from: formatAddress(from, fromName),
     to: [formatAddress(to, toName)],
+    ...(cc.length ? { cc } : {}),
     subject,
     ...(text ? { text } : {}),
     ...(html ? { html } : {}),
@@ -123,7 +133,7 @@ export async function sendMailWithResend(env: Env, input: SendMailInput) {
   };
 
   const sentAt = nowIso();
-  await insertPendingSentMail(env, { id: sentMailId, from, fromName, to, toName, subject, text, html, headers, attachments, storedKeys: [], sentAt });
+  await insertPendingSentMail(env, { id: sentMailId, from, fromName, to, toName, cc, subject, text, html, headers, attachments, storedKeys: [], sentAt });
 
   let resendId = '';
   let storedKeys: string[] = [];

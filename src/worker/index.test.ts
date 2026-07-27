@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import worker from './index';
 import { initializeAdminKey } from './auth';
 import { createShare } from './mail-share';
+import { migrations } from './migrations';
 import type { Env } from './types';
 
 function createKv(initial: Record<string, string> = {}) {
@@ -336,7 +337,7 @@ describe('worker entry guard', () => {
       shareBaseUrl: 'https://share.example.com',
       rateLimit: { login: 10, publicApi: 10, publicShare: 1 }
     });
-    await env.KV.put('schema:ready', '4');
+    await env.KV.put('schema:ready', String(migrations[migrations.length - 1].version));
     const share = await createShare(env, { type: 'account', mailbox: 'user@example.com' });
     const init = { headers: { 'CF-Connecting-IP': '203.0.113.22' } };
 

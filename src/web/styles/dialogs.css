@@ -132,6 +132,10 @@
   grid-template-columns: var(--dm-compose-label-width) minmax(0, 1fr);
 }
 
+.mc-compose-address-row.wide {
+  grid-template-columns: var(--dm-compose-label-width) minmax(0, 1fr);
+}
+
 .mc-compose-address-label {
   color: var(--dm-label-color);
   font-size: var(--dm-label-font-size);

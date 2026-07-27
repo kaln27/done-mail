@@ -42,6 +42,13 @@ DoneMail 会读取这个账号下可访问的 Cloudflare Zones，因此页面里
 
 DoneMail 会为子域名配置 Email Routing DNS，并验证子域名状态。子域名依赖主域名已经完成 Email Routing 和 Catch-all 接入。
 
+## 移除域名
+
+- 移除正常子域名时，DoneMail 会解锁并删除该子域由 Email Routing 使用的 DNS 记录，不影响主域和其他子域。
+- 移除正常主域名时，DoneMail 会禁用指向当前 Worker 的 Catch-all，并停用该 Zone 的 Email Routing；Cloudflare 会同步移除相关邮件路由 DNS。
+- 移除主域名会同时移除 DoneMail 中属于它的所有子域名，并立即中断该域名收信。
+- 接入失败的异常记录只从 DoneMail 本地清理，避免不完整的 Cloudflare 状态阻塞清理操作。
+
 ## 状态说明
 
 域名状态由以下检查组成：

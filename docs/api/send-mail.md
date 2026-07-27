@@ -16,6 +16,7 @@ X-Admin-Key: your-admin-key
   "fromName": "DoneMail",
   "to": "receiver@example.com",
   "toName": "Receiver",
+  "cc": ["copy1@example.com", "copy2@example.com"],
   "subject": "Hello",
   "text": "Plain text body",
   "html": "<p>HTML body</p>",
@@ -39,6 +40,7 @@ X-Admin-Key: your-admin-key
 | `fromName` | string | 否 | 发件人显示名 |
 | `to` | string | 是 | 收件邮箱 |
 | `toName` | string | 否 | 收件人显示名 |
+| `cc` | string[] | 否 | 抄送邮箱列表；与收件人合计最多 50 个 |
 | `subject` | string | 是 | 邮件主题 |
 | `text` | string | 条件必填 | 纯文本正文，`text` 和 `html` 至少传一个 |
 | `html` | string | 条件必填 | HTML 正文，`text` 和 `html` 至少传一个 |

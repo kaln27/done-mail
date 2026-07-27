@@ -96,6 +96,7 @@ export interface SendMailPayload {
   fromName: string;
   to: string;
   toName: string;
+  cc?: string[];
   subject: string;
   text: string;
   html: string;
@@ -161,6 +162,7 @@ export interface SentRow {
   fromName: string;
   toAddr: string;
   toName: string;
+  cc: string[];
   subject: string;
   bodyPreview: string;
   hasAttachments: boolean;

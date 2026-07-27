@@ -14,6 +14,8 @@
 
 Token 用于读取 Zone、检查 Email Routing 状态、配置 Catch-all 和读取 Worker 入口地址。共享入口默认跟随后台入口，也可以指定为独立入口。
 
+如需完整使用域名添加和移除功能，Token 应至少具备对应 Zone 的 `Zone Settings Write`、`DNS Read/Write`、`Email Routing Rules Write`，以及账号的 Worker 读取权限。
+
 ## 发送邮件
 
 发送邮件控制后台写邮件和公开 API 发信能力。

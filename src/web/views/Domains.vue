@@ -23,6 +23,7 @@ import {
   removeSubdomainPageRecords
 } from '../queries/domains';
 import { getSettingsCache, loadSettings as loadSettingsQuery, type SettingsState } from '../queries/settings';
+import { confirmDialog } from '../composables/confirmDialog';
 
 const domainStatusPollMs = 3000;
 const uiStore = useUiStore();
@@ -104,8 +105,8 @@ function domainConfiguring(row: DomainRow) {
   return row.setup_status === 'configuring';
 }
 
-function canRemoveLocalDomain(row: DomainRow) {
-  return row.setup_status !== 'configuring' && domainStatus(row).tone === 'fail';
+function canRemoveDomain(row: DomainRow) {
+  return row.setup_status !== 'configuring';
 }
 
 function canPollDomainStatus() {
@@ -429,12 +430,31 @@ async function refreshOne(id: string) {
 }
 
 async function removeLocalOne(row: DomainRow) {
-  if (!canRemoveLocalDomain(row)) return;
+  if (!canRemoveDomain(row)) return;
+
+  const localOnly = domainStatus(row).tone === 'fail';
+  const childCount = Number(row.child_count || 0);
+  const message = localOnly
+    ? `确认清理异常域名 ${row.name} 的本地记录？Cloudflare 中可能残留未完成的配置。`
+    : row.is_subdomain === 1
+      ? `确认移除子域名 ${row.name}？系统会撤销该子域的 Cloudflare Email Routing DNS，邮件将不再投递到 DoneMail。`
+      : `确认移除主域名 ${row.name}？系统会停用该 Zone 的 Cloudflare Email Routing${childCount ? `，并同时移除 ${childCount} 个子域名` : ''}，该域名将立即停止收信。`;
+  const confirmed = await confirmDialog({
+    title: '移除域名',
+    message,
+    confirmText: '确认移除',
+    intent: 'danger'
+  });
+  if (!confirmed) return;
 
   actionDomainId.value = row.id;
   try {
-    await endpoints.removeLocalDomain(row.id);
-    ElMessage.success('本地记录已移除');
+    if (localOnly) {
+      await endpoints.removeLocalDomain(row.id);
+    } else {
+      await endpoints.removeDomain(row.id);
+    }
+    ElMessage.success(localOnly ? '本地记录已移除' : '域名及 Cloudflare 邮件路由已移除');
     if (row.id === selectedRootId.value || row.parent_domain_id === selectedRootId.value) {
       resetSubdomainCursorState();
     }
@@ -654,7 +674,7 @@ usePageRefresh(async () => {
       </div>
       <div v-if="activeDomainMenu" class="mc-menu-surface mc-floating-menu" :style="{ left: `${activeDomainMenu.x}px`, top: `${activeDomainMenu.y}px` }" @pointerdown.stop @click.stop>
         <button type="button" class="mc-menu-item" :disabled="actionDomainId === activeDomainMenu.row.id" @click="runActiveDomainCommand('refresh')"><McIcon name="refresh" :size="15" />验证可用</button>
-        <button type="button" class="mc-menu-item mc-menu-item--danger" :disabled="actionDomainId === activeDomainMenu.row.id || !canRemoveLocalDomain(activeDomainMenu.row)" @click="runActiveDomainCommand('remove-local')">
+        <button type="button" class="mc-menu-item mc-menu-item--danger" :disabled="actionDomainId === activeDomainMenu.row.id || !canRemoveDomain(activeDomainMenu.row)" @click="runActiveDomainCommand('remove-local')">
           <McIcon name="trash" :size="15" />移除域名
         </button>
       </div>

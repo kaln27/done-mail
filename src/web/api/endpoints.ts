@@ -117,6 +117,7 @@ export const endpoints = {
   addSubdomains: async (parentId: string, prefixes: string[]) => result(await api.post<ApiResponse<DomainBatchResult>>(`/domains/${parentId}/subdomains`, { prefixes })),
   refreshDomain: async (id: string) => result(await api.post<ApiResponse<{ success: boolean; record?: DomainRow; error?: string }>>(`/domains/${id}/refresh`)),
   removeLocalDomain: async (id: string) => result(await api.post<ApiResponse<{ removed: number }>>(`/domains/${id}/remove-local`)),
+  removeDomain: async (id: string) => result(await api.delete<ApiResponse<{ removed: number }>>(`/domains/${id}`)),
 
   policies: async (params: Record<string, unknown>) => result(await api.get<ApiResponse<PolicyPage>>('/policies', { params })),
   createPolicy: async (payload: Record<string, unknown>) => result(await api.post<ApiResponse<MailPolicy>>('/policies', payload)),

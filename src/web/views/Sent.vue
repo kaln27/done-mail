@@ -54,6 +54,7 @@ const selectedMetaRows = computed<MailMetaRow[]>(() => {
   return [
     { label: '发件人', value: selectedMail.value.fromName ? `${selectedMail.value.fromName} <${selectedMail.value.fromAddr}>` : selectedMail.value.fromAddr },
     { label: '收件人', value: selectedMail.value.toName ? `${selectedMail.value.toName} <${selectedMail.value.toAddr}>` : selectedMail.value.toAddr },
+    { label: '抄送', value: selectedMail.value.cc.join(', '), visible: selectedMail.value.cc.length > 0 },
     { label: '发送时间', value: formatFullTime(selectedMail.value.sentAt) },
     { label: '状态', value: selectedMail.value.status === 'failed' ? '发送失败' : selectedMail.value.status === 'sending' ? '发送中' : '已发送' },
     { label: 'Resend ID', value: selectedMail.value.resendId || '-' },
