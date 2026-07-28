@@ -234,7 +234,7 @@ usePageRefresh(async () => {
 <template>
   <section class="mc-workspace" :class="{ 'mc-workspace--drawer-open': drawerOpen }">
     <div class="mc-list-pane">
-      <div class="mc-toolbar">
+      <div class="mc-toolbar mc-toolbar--mailbox">
         <div class="mc-table-searchbar">
           <label class="mc-search mc-search--table">
             <McIcon name="search" :size="18" />

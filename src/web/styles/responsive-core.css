@@ -153,23 +153,32 @@
     padding: var(--dm-gap-md) var(--dm-mobile-page-x) var(--dm-mobile-page-x);
   }
 
-  .mc-toolbar {
+  .mc-toolbar--mailbox {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
     gap: var(--dm-gap-md);
   }
 
-  .mc-table-searchbar {
-    display: flex;
+  .mc-toolbar--mailbox .mc-table-searchbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
     gap: var(--dm-gap-md);
     width: 100%;
   }
 
-  .mc-search--table {
-    flex: 1 1 auto;
+  .mc-toolbar--mailbox .mc-search--table {
+    width: 100%;
+    height: var(--dm-mobile-touch-size);
   }
 
-  .mc-tools-right {
+  .mc-toolbar--mailbox .mc-tools-right {
     justify-content: flex-end;
     width: 100%;
+  }
+
+  .mc-toolbar--mailbox .mc-action-compose {
+    margin-right: auto;
   }
 
   .mc-square,
